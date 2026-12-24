@@ -5,6 +5,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+class ProfileNotFoundError(ValueError):
+    """Raised when no LinkedIn profile data could be retrieved."""
+
+
 def scrape_linkedin_profile(linkedin_profile_url: str, mock: bool = False):
     """scrape information from LinkedIn profiles,
     Manually scrape the information from the LinkedIn profile"""
@@ -27,7 +31,17 @@ def scrape_linkedin_profile(linkedin_profile_url: str, mock: bool = False):
             timeout=10,
         )
 
-    data = response.json().get("person")
+    try:
+        data = response.json().get("person")
+    except requests.exceptions.JSONDecodeError:
+        data = None
+
+    if not data:
+        raise ProfileNotFoundError(
+            f"No LinkedIn profile data returned for {linkedin_profile_url!r} "
+            f"(HTTP status {response.status_code})"
+        )
+
     data = {
         k: v
         for k, v in data.items()
