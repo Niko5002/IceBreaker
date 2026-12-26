@@ -29,11 +29,17 @@ def scrape_linkedin_profile(linkedin_profile_url: str, mock: bool = False):
             "apikey": os.environ["SCRAPIN_API_KEY"],
             "linkedInUrl": linkedin_profile_url,
         }
-        response = requests.get(
-            api_endpoint,
-            params=params,
-            timeout=10,
-        )
+        try:
+            response = requests.get(
+                api_endpoint,
+                params=params,
+                timeout=10,
+            )
+        except requests.exceptions.RequestException as err:
+            # The original error contains the URL with the API key, so drop it
+            raise LinkedInServiceError(
+                f"LinkedIn data service could not be reached ({type(err).__name__})"
+            ) from None
 
     try:
         data = response.json().get("person")
