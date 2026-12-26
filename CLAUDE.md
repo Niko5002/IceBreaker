@@ -45,7 +45,7 @@ An output field spans several files that must stay in sync: the Pydantic model a
 - **Tweets are always mocked.** The pipeline calls `scrape_user_tweets_mock()`, which returns the course author's tweets from a gist whoever is looked up. The live `scrape_user_tweets()` is imported but unused. Keep it this way unless asked for live Twitter integration.
 - **Twitter credentials are still needed to start the app.** `third_parties/twitter.py` builds its Tweepy client at import time from `os.environ[...]`, so a missing variable raises `KeyError` on startup even with the mock.
 - `scrape_linkedin_profile(..., mock=True)` returns sample data from a gist without spending Scrapin.io credits. Both mocks still need network access.
-- `scrape_linkedin_profile` raises `ProfileNotFoundError` when no profile data comes back; `/process` turns it into a 404 with `{"error": ...}`, which the page displays. Any other failure is an unhandled 500, for which the page shows a generic message.
+- `scrape_linkedin_profile` raises `ProfileNotFoundError` when no profile data comes back; `/process` turns it into a 404 with `{"error": ...}`, which the page displays. It raises `LinkedInServiceError` when Scrapin.io itself fails (rejected key, quota, rate limit, 5xx or a non-JSON response); `/process` turns that into a 502 in the same format. Any other failure is an unhandled 500, for which the page shows a generic message.
 
 ## Environment Variables
 
