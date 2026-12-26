@@ -58,4 +58,4 @@ Set these in a root `.env` file. `.env.example` is the template.
 
 ## GitHub Automation
 
-`.github/workflows/` runs Claude on `@claude` mentions and reviews every pull request. The mention workflow instructs Claude to look up package documentation, especially LangChain's, through the context7 MCP server.
+`.github/workflows/` runs Claude on `@claude` mentions and reviews every pull request, except those from forks. Both workflows need the Claude GitHub App and a `CLAUDE_CODE_OAUTH_TOKEN` secret. The mention workflow instructs Claude to look up package documentation, especially LangChain's, through the context7 MCP server.
