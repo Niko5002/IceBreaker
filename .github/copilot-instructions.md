@@ -5,7 +5,7 @@
 Ice Breaker is a small Flask application that combines LangChain agents, external profile services, Pydantic output parsing, and OpenAI models to generate personalized conversation starters.
 
 - Python 3.10 is required, as declared in `Pipfile`.
-- Install dependencies with `pipenv sync`, which installs the versions in `Pipfile.lock`. Avoid re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) without first pinning LangChain packages to 0.3-compatible versions: the `Pipfile` is unpinned, and LangChain 1.x breaks the agents.
+- Install dependencies with `pipenv sync`, which installs the versions in `Pipfile.lock`. Keep the LangChain and `langsmith` version limits in the `Pipfile`: newer versions break the agents. Re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) still upgrades the other packages, so run the app afterwards.
 - Use Pipenv for project commands rather than invoking global Python packages.
 - Flask and LangChain are the primary runtime dependencies.
 
@@ -34,7 +34,7 @@ pipenv run pytest tests/test_app.py
 pipenv run pytest tests/test_app.py::test_process
 ```
 
-`pytest` is not declared in `Pipfile`; install it as a development dependency before relying on pytest commands, after pinning the LangChain packages as described above.
+`pytest` is not declared in `Pipfile`; install it as a development dependency before relying on pytest commands. This re-locks the dependencies, so run the app afterwards.
 
 ### Formatting and linting
 

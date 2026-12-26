@@ -9,11 +9,14 @@ tweepy = "*"
 pylint = "*"
 black = "*"
 isort = "*"
-langchain-openai = "*"
-langchain-community = "*"
-langchain-ollama = "*"
-langchain = "*"
-langchain-tavily = "*"
+langchain-openai = "~=0.3.30"
+langchain-community = "~=0.3.27"
+langchain-ollama = "~=0.3.6"
+langchain = "~=0.3.27"
+langchain-core = "~=0.3.74"
+langchain-tavily = "~=0.2.11"
+# Newer versions block hub.pull() of public prompts, which the agents use
+langsmith = "~=0.4.14"
 
 [dev-packages]
 

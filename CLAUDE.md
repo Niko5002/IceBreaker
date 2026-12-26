@@ -26,7 +26,7 @@ pipenv run pytest tests/test_app.py::test_process   # Single test
 
 ### Dependency versions
 
-The `Pipfile` uses `"*"` for every package and allows prereleases, so only `Pipfile.lock` holds versions back. The code relies on LangChain 0.3 APIs (`langchain.hub`, `create_react_agent`, `AgentExecutor`) that LangChain 1.x moved out of the `langchain` package. Re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) can therefore break the agents: pin `langchain` and its companion packages to 0.3-compatible versions first.
+The code relies on LangChain 0.3 APIs (`langchain.hub`, `create_react_agent`, `AgentExecutor`) that LangChain 1.x moved out of the `langchain` package. The `Pipfile` therefore limits the LangChain packages to 0.3-compatible versions, and `langsmith` to 0.4.x because newer versions block `hub.pull()` of public prompts by default. Keep these limits unless you migrate the agents. All other packages use `"*"` with prereleases allowed, so re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) still upgrades them: run the app afterwards.
 
 ## Architecture
 
