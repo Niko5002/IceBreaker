@@ -17,7 +17,7 @@ pipenv run isort .
 pipenv run pylint app.py ice_breaker.py output_parsers.py agents chains third_parties tools
 ```
 
-Tests need the dev dependencies (`pipenv sync --dev`). `tests/test_agents.py` runs both lookup agents with a fake model and a fake search, so it needs no API keys, but it downloads the real ReAct prompt and needs network access. Nothing else is covered yet.
+Tests need the dev dependencies (`pipenv sync --dev`). `tests/test_agents.py` runs both lookup agents with a fake model and a fake search, so it needs no API keys, but it downloads the real ReAct prompt and needs network access. `tests/test_app.py` checks the 404 and 502 responses of `/process`. `tests/conftest.py` sets placeholder keys before the app is imported, so tests never use real ones. The chains, output parsers and page are not covered yet.
 
 ```bash
 pipenv run pytest .
@@ -58,4 +58,4 @@ Set these in a root `.env` file. `.env.example` is the template.
 
 ## GitHub Automation
 
-`.github/workflows/` runs Claude on `@claude` mentions and reviews every pull request, except those from forks. Both workflows need the Claude GitHub App and a `CLAUDE_CODE_OAUTH_TOKEN` secret. The mention workflow instructs Claude to look up package documentation, especially LangChain's, through the context7 MCP server.
+`.github/workflows/tests.yml` runs the tests on every pull request and on pushes to `main`. It pins its own pipenv version. The other two workflows run Claude on `@claude` mentions and review every pull request, except those from forks. Both need the Claude GitHub App and a `CLAUDE_CODE_OAUTH_TOKEN` secret. The mention workflow instructs Claude to look up package documentation, especially LangChain's, through the context7 MCP server.

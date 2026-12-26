@@ -34,7 +34,7 @@ pipenv run pytest tests/test_agents.py
 pipenv run pytest "tests/test_agents.py::test_lookup_searches_and_returns_answer[linkedin]"
 ```
 
-The tests cover the lookup agents with a fake model and search. They need no API keys, but need network access to download the ReAct prompt.
+The tests cover the lookup agents, with a fake model and search, and the 404 and 502 responses of `/process`. They need no API keys, but need network access to download the ReAct prompt. GitHub Actions runs them on every pull request.
 
 ### Formatting and linting
 
