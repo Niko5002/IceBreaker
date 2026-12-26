@@ -6,7 +6,7 @@
 
 [![LangChain](https://img.shields.io/badge/LangChain-🦜🔗-brightgreen)](https://langchain.com/)
 [![Tavily](https://img.shields.io/badge/Tavily-🔍-orange)](https://app.tavily.com/home?utm_campaign=eden_marco&utm_medium=socials&utm_source=linkedin)
-[![Python](https://img.shields.io/badge/Python-3.8+-blue)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.10-blue)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-2.0+-red)](https://flask.palletsprojects.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Udemy Course](https://img.shields.io/badge/LangChain%20Udemy%20Course-Coupon%20%2412.99-brightgreen)](https://www.udemy.com/course/langchain/?referralCode=AUGUST-2025)
@@ -41,13 +41,13 @@ _Watch Ice Breaker analyze social profiles and generate personalized conversatio
 | 🌐 **Web Search** | Tavily | Enhanced profile discovery |
 | 🤖 **LLM** | OpenAI GPT | Powers the conversation generation |
 | 📊 **Monitoring** | LangSmith | Optional tracing and debugging |
-| 🐍 **Backend** | Python 3.8+ | Core application logic |
+| 🐍 **Backend** | Python 3.10 | Core application logic |
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-* Python 3.8 or higher
+* Python 3.10
 * OpenAI API key
 * Scrapin.io API key
 * Twitter API credentials
