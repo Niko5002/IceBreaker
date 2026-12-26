@@ -17,6 +17,7 @@
         <div id="spinner" style="text-align: center; display: none">
             <span class="three-quarters-loader" style="width: 100px; height: 100px; border-radius: 50%; border-width: 12px;"></span>
         </div>
+        <p id="error" role="alert" style="text-align: center; display: none"></p>
         <main id="result" style="display: none">
             <div style="text-align: center">
                 <img id="profile-pic" src="" alt="Profile Picture" style="width: 300px; max-width: 100%; height: auto; border-radius: 50%; margin-bottom: 20px;">
@@ -43,11 +44,14 @@
             const form = document.getElementById("name-form");
             const spinner = document.getElementById("spinner");
             const result = document.getElementById("result");
+            const error = document.getElementById("error");
+            const genericError = "Something went wrong. Please try again.";
 
             form.addEventListener("submit", (ev) => {
                 ev.preventDefault();
 
                 result.style.display = "none";
+                error.style.display = "none";
                 spinner.style.display = "";
 
                 const formData = new FormData(form);
@@ -55,7 +59,10 @@
                 fetch("/process", {method: "POST", body: formData})
                     .then(response => {
                         if (response.ok) return response.json();
-                        throw new Error("POST request failed");
+                        // Unhandled server errors return HTML, so fall back to a generic message
+                        return response.json().catch(() => ({})).then(body => {
+                            throw new Error(body.error || genericError, {cause: "server"});
+                        });
                     })
                     .then(data => {
                         document.getElementById("profile-pic").src = data.picture_url;
@@ -64,9 +71,16 @@
                         createHtmlList(document.getElementById("ice-breakers"), data.ice_breakers.ice_breakers);
                         createHtmlList(document.getElementById("topics-of-interest"), data.interests.topics_of_interest);
 
-                        spinner.style.display = "none";
                         result.style.display = "";
                     })
+                    .catch(err => {
+                        console.error(err);
+                        error.textContent = err.cause === "server" ? err.message : genericError;
+                        error.style.display = "";
+                    })
+                    .finally(() => {
+                        spinner.style.display = "none";
+                    });
             });
 
             function createHtmlList(element, items)

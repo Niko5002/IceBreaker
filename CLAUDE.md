@@ -4,86 +4,58 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Ice Breaker is a Flask-based web application that generates personalized conversation starters by analyzing LinkedIn and Twitter profiles using LangChain and OpenAI.
+Ice Breaker is a Flask web application that takes a person's name, finds their LinkedIn and Twitter profiles, and generates a summary, topics of interest and conversation starters using LangChain and OpenAI. It is the companion project for a LangChain course.
 
-## Development Commands
+## Commands
 
-### Running the Application
 ```bash
-# Install dependencies
-pipenv install
+pipenv sync                          # Install the locked versions (Python 3.10)
+pipenv run python app.py             # Run at http://localhost:5000 (debug mode, binds 0.0.0.0)
 
-# Run the Flask application
-pipenv run python app.py
-
-# Or directly with pipenv shell
-pipenv shell
-python app.py
-```
-
-### Code Quality Tools
-```bash
-# Format code with Black
 pipenv run black .
-
-# Sort imports with isort
 pipenv run isort .
-
-# Lint code with pylint
-pipenv run pylint [module_name]
+pipenv run pylint app.py ice_breaker.py output_parsers.py agents chains third_parties tools
 ```
 
-### Testing
+There are no tests, and pytest is not in the `Pipfile` although the README mentions it. Before adding tests, run `pipenv install --dev pytest`. Then:
+
 ```bash
-# Note: No test files currently exist, but the README mentions pytest
 pipenv run pytest .
+pipenv run pytest tests/test_app.py::test_process   # Single test
 ```
 
-## Architecture & Key Components
+### Dependency versions
 
-### Core Pipeline Flow
-1. **Web Interface** (`app.py`): Flask server handling UI and API endpoints
-2. **Main Logic** (`ice_breaker.py`): Orchestrates the entire ice breaker generation pipeline
-3. **Agent System**: Profile lookup agents for LinkedIn and Twitter discovery
-4. **Data Extraction**: Third-party integrations for scraping social media data
-5. **AI Processing**: LangChain chains for generating summaries, interests, and ice breakers
-6. **Output Parsing**: Structured response formatting using Pydantic models
+The `Pipfile` uses `"*"` for every package and allows prereleases, so only `Pipfile.lock` holds versions back. The code relies on LangChain 0.3 APIs (`langchain.hub`, `create_react_agent`, `AgentExecutor`) that LangChain 1.x moved out of the `langchain` package. Re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) can therefore break the agents: pin `langchain` and its companion packages to 0.3-compatible versions first.
 
-### Key Modules
+## Architecture
 
-- **agents/**: LangChain ReAct agents for profile discovery
-  - Uses Tavily for web search to find LinkedIn/Twitter profiles
-  - Leverages LangChain hub prompts (hwchase17/react)
+`ice_break_with(name)` in `ice_breaker.py` is the whole pipeline; `POST /process` in `app.py` only calls it and serializes the result. Keep orchestration there rather than in routes. Everything runs synchronously within the request:
 
-- **chains/**: Custom LangChain sequences for AI processing
-  - Three distinct chains: summary, interests, ice breakers
-  - Uses GPT-3.5-turbo with different temperature settings
+1. **Lookup** (`agents/`): two ReAct agents (GPT-4o-mini) search with Tavily through `tools/tools.py`. The LinkedIn agent returns a profile URL and the Twitter agent returns a username, both as raw LLM output with no validation. The ReAct prompt is pulled from LangChain Hub on every call.
+2. **Fetch** (`third_parties/`): LinkedIn data comes from Scrapin.io; tweets come from a mock (see below).
+3. **Generate** (`chains/custom_chains.py`): three independent `prompt | llm | parser` chains (GPT-3.5-turbo) each receive the same `information` and `twitter_posts`. Summary and interests use `llm` (temperature 0); ice breakers use `llm_creative` (temperature 1).
 
-- **third_parties/**: External API integrations
-  - LinkedIn scraping via Scrapin.io API
-  - Twitter data via Twitter API (with mock fallback)
+### Changing the output shape
 
-- **tools/**: Utility functions for web search using Tavily
+An output field spans several files that must stay in sync: the Pydantic model and its `to_dict()` in `output_parsers.py`, the JSON keys in `app.py`, and the inline JavaScript in `templates/index.html`. Format instructions are injected into prompts by the Pydantic parsers, so don't write JSON schemas into prompt text.
 
-- **output_parsers.py**: Pydantic models for structured outputs (Summary, TopicOfInterest, IceBreaker)
+### Current behavior to know about
 
-## API Dependencies
+- **Tweets are always mocked.** The pipeline calls `scrape_user_tweets_mock()`, which returns the course author's tweets from a gist whoever is looked up. The live `scrape_user_tweets()` is imported but unused. Keep it this way unless asked for live Twitter integration.
+- **Twitter credentials are still needed to start the app.** `third_parties/twitter.py` builds its Tweepy client at import time from `os.environ[...]`, so a missing variable raises `KeyError` on startup even with the mock.
+- `scrape_linkedin_profile(..., mock=True)` returns sample data from a gist without spending Scrapin.io credits. Both mocks still need network access.
+- `scrape_linkedin_profile` raises `ProfileNotFoundError` when no profile data comes back; `/process` turns it into a 404 with `{"error": ...}`, which the page displays. It raises `LinkedInServiceError` when Scrapin.io itself fails (rejected key, quota, rate limit, 5xx or a non-JSON response); `/process` turns that into a 502 in the same format. Any other failure is an unhandled 500, for which the page shows a generic message.
 
-Required environment variables in `.env`:
-- `OPENAI_API_KEY` - OpenAI API for LLM
-- `SCRAPIN_API_KEY` - Scrapin.io for LinkedIn data
-- `TAVILY_API_KEY` - Tavily for web search
-- `TWITTER_API_KEY`, `TWITTER_API_SECRET`, `TWITTER_ACCESS_TOKEN`, `TWITTER_ACCESS_SECRET` - Optional Twitter API
+## Environment Variables
 
-Optional LangSmith tracing:
-- `LANGCHAIN_TRACING_V2=true`
-- `LANGCHAIN_API_KEY`
-- `LANGCHAIN_PROJECT=ice_breaker`
+Set these in a root `.env` file. `.env.example` is the template.
 
-## Development Notes
+- `OPENAI_API_KEY`, `TAVILY_API_KEY`
+- `SCRAPIN_API_KEY`
+- `TWITTER_BEARER_TOKEN`, `TWITTER_API_KEY`, `TWITTER_API_KEY_SECRET`, `TWITTER_ACCESS_TOKEN`, `TWITTER_ACCESS_TOKEN_SECRET` (all needed at startup, see above)
+- Optional LangSmith tracing: `LANGCHAIN_TRACING_V2=true`, `LANGCHAIN_API_KEY`, `LANGCHAIN_PROJECT`. Per the README, enabling tracing without a valid API key causes errors.
 
-- The application uses GPT-4o-mini for agents and GPT-3.5-turbo for chains
-- Twitter integration has a mock implementation (`scrape_user_tweets_mock`) for testing
-- Flask runs in debug mode by default on host 0.0.0.0
-- LangChain agents use verbose mode for debugging
-- No unit tests are currently implemented despite pytest being mentioned
+## GitHub Automation
+
+`.github/workflows/` runs Claude on `@claude` mentions and reviews every pull request. The mention workflow instructs Claude to look up package documentation, especially LangChain's, through the context7 MCP server.

@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from ice_breaker import ice_break_with
+from third_parties.linkedin import LinkedInServiceError, ProfileNotFoundError
 
 
 app = Flask(__name__)
@@ -17,9 +18,22 @@ def index():
 @app.route("/process", methods=["POST"])
 def process():
     name = request.form["name"]
-    summary_and_facts, interests, ice_breakers, profile_pic_url = ice_break_with(
-        name=name
-    )
+    try:
+        summary_and_facts, interests, ice_breakers, profile_pic_url = ice_break_with(
+            name=name
+        )
+    except ProfileNotFoundError:
+        app.logger.exception("LinkedIn lookup failed")
+        return jsonify({"error": f"No LinkedIn profile found for {name}."}), 404
+    except LinkedInServiceError:
+        app.logger.exception("LinkedIn data service failed")
+        return (
+            jsonify(
+                {"error": "LinkedIn lookup is currently unavailable. Try again later."}
+            ),
+            502,
+        )
+
     return jsonify(
         {
             "summary_and_facts": summary_and_facts.to_dict(),
