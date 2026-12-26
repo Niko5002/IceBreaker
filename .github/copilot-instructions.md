@@ -5,7 +5,7 @@
 Ice Breaker is a small Flask application that combines LangChain agents, external profile services, Pydantic output parsing, and OpenAI models to generate personalized conversation starters.
 
 - Python 3.10 is declared by `Pipfile`; the README requires Python 3.8+.
-- Install dependencies with `pipenv install`.
+- Install dependencies with `pipenv sync`, which installs the versions in `Pipfile.lock`. Avoid re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) without first pinning LangChain packages to 0.3-compatible versions: the `Pipfile` is unpinned, and LangChain 1.x breaks the agents.
 - Use Pipenv for project commands rather than invoking global Python packages.
 - Flask and LangChain are the primary runtime dependencies.
 
@@ -34,7 +34,7 @@ pipenv run pytest tests/test_app.py
 pipenv run pytest tests/test_app.py::test_process
 ```
 
-`pytest` is not declared in `Pipfile`; install it as a development dependency before relying on pytest commands.
+`pytest` is not declared in `Pipfile`; install it as a development dependency before relying on pytest commands, after pinning the LangChain packages as described above.
 
 ### Formatting and linting
 
@@ -98,7 +98,7 @@ The core entry point is `ice_break_with()` in `ice_breaker.py`. Changes to the p
 - LangChain chains are defined with runnable pipeline syntax (`PromptTemplate | llm | parser`). Keep format instructions in Pydantic parsers rather than duplicating JSON schemas in prompt text.
 - Agents use GPT-4o-mini and `verbose=True`; the summary and interest chains use GPT-3.5-turbo with `temperature=0`, while the creative chain should use the intended creative LLM where applicable.
 - `ice_breaker.py` currently uses `scrape_user_tweets_mock()` instead of live `scrape_user_tweets()`. Preserve this distinction unless a change is explicitly for live Twitter integration.
-- `third_parties/linkedin.py` has a `mock=True` branch that retrieves sample data from a gist. Use it for local/offline work instead of changing the normal API call.
+- `third_parties/linkedin.py` has a `mock=True` branch that retrieves sample data from a gist. Use it for local development without spending Scrapin.io credits, instead of changing the normal API call. It still needs network access.
 - `third_parties/twitter.py` constructs a Tweepy client at module import time, so missing Twitter environment variables can fail even when using the mock. Preserve or improve credential loading carefully when changing this module.
 - External HTTP calls should use explicit timeouts, consistent with the existing LinkedIn and Twitter integration code.
 - The frontend is server-rendered by Flask and uses inline JavaScript; API response handling belongs in `/process` and the existing fetch handler in `templates/index.html`.
