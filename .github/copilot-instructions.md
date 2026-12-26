@@ -5,7 +5,7 @@
 Ice Breaker is a small Flask application that combines LangChain agents, external profile services, Pydantic output parsing, and OpenAI models to generate personalized conversation starters.
 
 - Python 3.10 is required, as declared in `Pipfile`.
-- Install dependencies with `pipenv sync`, which installs the versions in `Pipfile.lock`. Keep the LangChain and `langsmith` version limits in the `Pipfile`: newer versions break the agents. Re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) still upgrades the other packages, so run the app afterwards.
+- Install dependencies with `pipenv sync`, which installs the versions in `Pipfile.lock`. Keep the LangChain and `langsmith` version limits in the `Pipfile`: newer versions break the agents. Re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) still upgrades the other packages, so run the tests and the app afterwards.
 - Use Pipenv for project commands rather than invoking global Python packages.
 - Flask and LangChain are the primary runtime dependencies.
 
@@ -21,20 +21,20 @@ The app starts on `0.0.0.0:5000` with Flask debug mode enabled.
 
 ### Tests
 
-The repository does not currently contain tests. The README documents this full-suite command:
+Install the development dependencies with `pipenv sync --dev`, then run the full suite:
 
 ```bash
 pipenv run pytest .
 ```
 
-Once tests exist, run one test file or test function with pytest selectors:
+Run one test file or test case with pytest selectors:
 
 ```bash
-pipenv run pytest tests/test_app.py
-pipenv run pytest tests/test_app.py::test_process
+pipenv run pytest tests/test_agents.py
+pipenv run pytest "tests/test_agents.py::test_lookup_searches_and_returns_answer[linkedin]"
 ```
 
-`pytest` is not declared in `Pipfile`; install it as a development dependency before relying on pytest commands. This re-locks the dependencies, so run the app afterwards.
+The tests cover the lookup agents with a fake model and search. They need no API keys, but need network access to download the ReAct prompt.
 
 ### Formatting and linting
 

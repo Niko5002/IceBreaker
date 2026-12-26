@@ -82,6 +82,7 @@ _Watch Ice Breaker analyze social profiles and generate personalized conversatio
 Run the test suite to ensure everything is working correctly:
 
 ```bash
+pipenv sync --dev
 pipenv run pytest .
 ```
 
