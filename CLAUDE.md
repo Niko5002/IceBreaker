@@ -17,16 +17,16 @@ pipenv run isort .
 pipenv run pylint app.py ice_breaker.py output_parsers.py agents chains third_parties tools
 ```
 
-There are no tests, and pytest is not in the `Pipfile` although the README mentions it. Before adding tests, run `pipenv install --dev pytest`. Then:
+Tests need the dev dependencies (`pipenv sync --dev`). `tests/test_agents.py` runs both lookup agents with a fake model and a fake search, so it needs no API keys, but it downloads the real ReAct prompt and needs network access. Nothing else is covered yet.
 
 ```bash
 pipenv run pytest .
-pipenv run pytest tests/test_app.py::test_process   # Single test
+pipenv run pytest "tests/test_agents.py::test_lookup_searches_and_returns_answer[linkedin]"   # Single test
 ```
 
 ### Dependency versions
 
-The code relies on LangChain 0.3 APIs (`langchain.hub`, `create_react_agent`, `AgentExecutor`) that LangChain 1.x moved out of the `langchain` package. The `Pipfile` therefore limits the LangChain packages to 0.3-compatible versions, and `langsmith` to 0.4.x because newer versions block `hub.pull()` of public prompts by default. Keep these limits unless you migrate the agents. All other packages use `"*"` with prereleases allowed, so re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) still upgrades them: run the app afterwards.
+The code relies on LangChain 0.3 APIs (`langchain.hub`, `create_react_agent`, `AgentExecutor`) that LangChain 1.x moved out of the `langchain` package. The `Pipfile` therefore limits the LangChain packages to 0.3-compatible versions, and `langsmith` to 0.4.x because newer versions block `hub.pull()` of public prompts by default. Keep these limits unless you migrate the agents. All other packages use `"*"` with prereleases allowed, so re-locking (`pipenv lock`, `pipenv update`, or `pipenv install <package>`) still upgrades them: run the tests and the app afterwards.
 
 ## Architecture
 
